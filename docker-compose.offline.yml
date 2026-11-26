@@ -1,0 +1,7 @@
+services:
+  model-init:
+    command: ['exit 0']
+  worker:
+    environment:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'

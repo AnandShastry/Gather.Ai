@@ -1,0 +1,6 @@
+[
+  {"id":"seg-1","start":0.0,"end":5.0,"speaker":"SPEAKER_00","text":"We decided to keep the pilot on our local servers."},
+  {"id":"seg-2","start":6.0,"end":12.0,"speaker":"SPEAKER_01","text":"Priya will send the revised requirements by Friday."},
+  {"id":"seg-3","start":13.0,"end":18.0,"speaker":"SPEAKER_00","text":"We still need to confirm the storage capacity."},
+  {"id":"seg-4","start":20.0,"end":25.0,"speaker":"SPEAKER_01","text":"हमें अगले सप्ताह परीक्षण करना है।"}
+]
