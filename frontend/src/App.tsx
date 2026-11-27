@@ -528,7 +528,7 @@ export function App() {
         </div>
         <footer>
           Gather · Self-hosted meeting intelligence{" "}
-          <span>No external telemetry by default</span>
+          <span>Developed by Anand Shastry</span>
         </footer>
       </main>
     </div>

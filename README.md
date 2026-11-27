@@ -67,3 +67,19 @@ The application uses local Docker volumes for database, media, models and bootst
 ## Optional silent desktop recorder
 
 [Gather Desktop setup](docs/SILENT_RECORDING.md) adds microphone + system-audio recording on macOS 14.2+ and Windows, using native loopback with playback suppression and no meeting-window picker. Existing browser recording stays available. Muted-output behavior needs device acceptance testing; it is not yet hardware-verified. Save and transcribe uses the existing processing pipeline.
+
+## Interface screenshots
+
+These screenshots use fictional demo data. The recorder image shows the desktop interface with a simulated capability flag; it is not evidence of successful hardware capture.
+
+### Dashboard
+![Gather dashboard with demo meeting](docs/screenshots/dashboard.png)
+
+### Silent recorder
+![Microphone and system-audio recorder setup](docs/screenshots/recorder.png)
+
+### Meeting summary
+![Demo meeting summary and action items](docs/screenshots/meeting-summary.png)
+
+### Transcript
+![Timestamped demo transcript](docs/screenshots/transcript.png)

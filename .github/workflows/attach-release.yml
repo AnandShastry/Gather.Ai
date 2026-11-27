@@ -1,5 +1,19 @@
-name: Attach verified Release 2 packages
-on: workflow_dispatch
+name: Attach verified release packages
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        type: string
+      desktop_run:
+        required: true
+        type: string
+      validation_run:
+        required: true
+        type: string
+      commit:
+        required: true
+        type: string
 permissions:
   actions: read
   contents: write
@@ -7,25 +21,33 @@ jobs:
   attach:
     runs-on: ubuntu-latest
     steps:
-      - name: Verify successful release runs and attach their packages
+      - name: Verify runs and attach packages
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          DESKTOP_RUN: ${{ inputs.desktop_run }}
+          VALIDATION_RUN: ${{ inputs.validation_run }}
+          COMMIT: ${{ inputs.commit }}
         run: |
           set -euo pipefail
-          for run in 46010261517 46010260020; do
+          for run in "$DESKTOP_RUN" "$VALIDATION_RUN"; do
             test "$(gh run view "$run" --json conclusion --jq .conclusion)" = success
-            test "$(gh run view "$run" --json headSha --jq .headSha)" = 194b6ac8c59a49db84731b6664782be8d38ebf3a
+            test "$(gh run view "$run" --json headSha --jq .headSha)" = "$COMMIT"
           done
-          gh run download 46010261517 --dir artifacts
+          test "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" = "$COMMIT"
+          gh run download "$DESKTOP_RUN" --dir artifacts
           python3 - <<'PY'
-          import hashlib
-          import pathlib
-          import subprocess
+          import hashlib, os, pathlib, subprocess
           files = sorted(p for p in pathlib.Path('artifacts').rglob('*') if p.is_file())
           assert any(p.suffix == '.exe' for p in files)
           assert any(p.suffix == '.zip' for p in files)
+          normalized = []
+          for p in files:
+              dest = p.with_name(p.name.replace(' ', '.'))
+              p.rename(dest)
+              normalized.append(dest)
           sums = pathlib.Path('SHA256SUMS.txt')
-          sums.write_text(''.join(hashlib.file_digest(p.open('rb'), 'sha256').hexdigest() + '  ' + p.name + '\n' for p in files))
-          subprocess.run(['gh', 'release', 'upload', 'v0.2.0', *map(str, files), str(sums), '--clobber'], check=True)
+          sums.write_text(''.join(hashlib.file_digest(p.open('rb'), 'sha256').hexdigest() + '  ' + p.name + '\n' for p in normalized))
+          subprocess.run(['gh', 'release', 'upload', os.environ['TAG'], *map(str, normalized), str(sums), '--clobber'], check=True)
           PY

@@ -31,10 +31,14 @@ Only audio is persisted. The capture API also requires a low-rate screen track, 
 
 ## Build installers
 
-On a Mac: `npm run dist:mac`. On Windows: `npm run dist:win`. Artifacts go to `desktop/dist`. Configure signing/notarization credentials for distribution. The local development package is unsigned/not notarized; Windows packaging has not been exercised here. Linux silent capture is disabled.
+On a Mac: `npm run dist:mac`. On Windows: `npm run dist:win`. Artifacts go to `desktop/dist`. Configure signing/notarization credentials for distribution. Mac packages use an ad-hoc development signature and are not notarized; Windows packages are unsigned. Both platform packages are built in hosted CI. Downloaded Mac apps may still be blocked by Gatekeeper. Linux silent capture is disabled.
 
 ## Required device acceptance
 
 On each target OS/output device, run a consented call with headphones disconnected and laptop speakers muted. Record your voice and a remote participant separately, pause/resume, stop, and listen to the saved recording. Confirm both voices and transcription. Repeat with headphones and after an output-device change. Test denied permissions, a stopped meeting source and closing during an unsaved recording. Do not count a microphone-only recording as success. If the system meter remains silent, stop and inspect OS capture permissions and meeting audio; the app rejects missing/ended system-audio tracks instead of silently falling back to microphone only.
 
 References: [Electron capture support](https://www.electronjs.org/docs/latest/api/desktop-capturer), [Electron session capture handler](https://www.electronjs.org/docs/latest/api/session#sessetdisplaymediarequesthandlerhandler-opts).
+
+## Local macOS development signature
+
+If the unsigned release download is rejected by macOS, build from the local checkout using `npm run pack:local:mac` in `desktop`. This signs the local app ad hoc, verifies its nested code signatures, and checks that the Electron runtime loads. This development build omits hardened runtime because ad-hoc signatures have no Developer Team ID; production builds retain hardened runtime and require Developer ID signing. It does not provide Apple Developer ID signing or notarization and does not bypass Gatekeeper on downloaded apps. The app is in `desktop/dist/mac-arm64/Gather Desktop.app` on Apple Silicon.
