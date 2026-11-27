@@ -83,7 +83,7 @@ class Recorder {
     this.onstop?.();
   }
 }
-function setup(sharedAudio = true) {
+function setup(sharedAudio = true, nativeSystemAudio = false) {
   let clock = 0;
   const shared = new Stream([
       new Track("video"),
@@ -104,6 +104,7 @@ function setup(sharedAudio = true) {
     Recorder,
     Context,
     clock: () => clock,
+    nativeSystemAudio,
   } as unknown as CaptureDependencies);
   return {
     engine,
@@ -201,6 +202,40 @@ describe("local recording lifecycle", () => {
     await engine.start("microphone");
     engine.dispose();
     expect(microphone.getTracks()[0].stopped).toBe(true);
+    expect(callbacks.complete).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("additional silent recording mode", () => {
+  it("requires the companion and never falls back to browser/microphone-only", async () => {
+    const {engine, devices} = setup();
+    await expect(engine.start("silent_system_audio")).rejects.toThrow("Gather Desktop");
+    expect(devices.getDisplayMedia).not.toHaveBeenCalled();
+    expect(devices.getUserMedia).not.toHaveBeenCalled();
+  });
+  it("requests native system audio plus mic and records only the mixed audio", async () => {
+    const {engine, devices, callbacks, tick} = setup(true, true);
+    await engine.start("silent_system_audio");
+    expect(devices.getDisplayMedia).toHaveBeenCalledWith(expect.objectContaining({video:expect.objectContaining({displaySurface:"monitor"}), audio:true}));
+    expect(devices.getUserMedia).toHaveBeenCalledOnce();
+    expect(engine.levels.map(m=>m.name)).toEqual(["Meeting / system audio","Your microphone"]);
+    expect(Recorder.instances.at(-1)?.stream.getTracks().map(t=>t.kind)).toEqual(["audio"]);
+    tick(5000);engine.stop();
+    expect(callbacks.complete.mock.calls[0][0].mode).toBe("silent_system_audio");
+    expect(callbacks.complete.mock.calls[0][0].seconds).toBe(5);
+  });
+  it("rejects missing native audio and releases the screen track", async () => {
+    const {engine, devices, shared} = setup(false, true);
+    await expect(engine.start("silent_system_audio")).rejects.toThrow("No system audio");
+    expect(shared.getTracks().every(t=>t.stopped)).toBe(true);
+    expect(devices.getUserMedia).not.toHaveBeenCalled();
+  });
+  it("rejects macOS permission-denied tracks that arrive already ended", async () => {
+    const {engine, shared, microphone, callbacks} = setup(true, true);
+    shared.getAudioTracks()[0].readyState="ended";
+    await expect(engine.start("silent_system_audio")).rejects.toThrow("System-audio capture ended");
+    expect([...shared.getTracks(),...microphone.getTracks()].every(t=>t.stopped)).toBe(true);
     expect(callbacks.complete).not.toHaveBeenCalled();
   });
 });

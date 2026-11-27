@@ -29,9 +29,10 @@ export function RecordMeeting({
 }) {
   const [title, setTitle] = useState(""),
     [consent, setConsent] = useState(false),
-    [mode, setMode] = useState<CaptureMode>("microphone_and_shared_audio"),
+    [mode, setMode] = useState<CaptureMode>(window.gatherDesktop?.systemAudio ? "silent_system_audio" : "microphone_and_shared_audio"),
     [state, setState] = useState<CaptureState>("idle"),
     [seconds, setSeconds] = useState(0),
+    [systemAudioDetected, setSystemAudioDetected] = useState(false),
     [result, setResult] = useState<CaptureResult | null>(null),
     [url, setUrl] = useState(""),
     [busy, setBusy] = useState(false),
@@ -45,6 +46,8 @@ export function RecordMeeting({
     typeof AudioContext !== "undefined" &&
     !!navigator.mediaDevices?.getUserMedia &&
     window.isSecureContext;
+  const silent = mode === "silent_system_audio";
+  const desktopAvailable = window.gatherDesktop?.systemAudio === true;
   const active =
     state === "recording" || state === "paused" || state === "acquiring";
   useEffect(() => {
@@ -53,6 +56,7 @@ export function RecordMeeting({
     return () => {
       mounted.current = false;
       recorder.current?.dispose();
+      window.gatherDesktop?.captureState("idle");
     };
   }, []);
   useEffect(() => {
@@ -76,7 +80,9 @@ export function RecordMeeting({
       const current = recorder.current;
       if (!current) return;
       setSeconds(current.seconds);
-      setLevels(current.levels);
+      const measured = current.levels;
+      setLevels(measured);
+      if (measured.some(m => m.name === "Meeting / system audio" && m.value > 0)) setSystemAudioDetected(true);
       if (current.seconds >= MAX_RECORDING_SECONDS)
         current.stop("Four-hour recording limit reached; recording saved");
     }, 250);
@@ -87,11 +93,13 @@ export function RecordMeeting({
     setResult(null);
     setUrl("");
     setSeconds(0);
+    setSystemAudioDetected(false);
     dirty(true);
     recorder.current?.dispose();
     const next = new LocalRecorder({
       state: (s) => {
         if (mounted.current) setState(s);
+        window.gatherDesktop?.captureState(s);
       },
       complete: (r) => {
         if (mounted.current) {
@@ -119,6 +127,7 @@ export function RecordMeeting({
   }
   async function upload() {
     if (!result) return;
+    if (result.mode === "silent_system_audio" && !systemAudioDetected && !window.confirm("No system-audio signal was detected. This recording may contain only your microphone. Save it anyway?")) return;
     setBusy(true);
     const data = new FormData();
     data.set("title", title);
@@ -155,9 +164,7 @@ export function RecordMeeting({
           <span className="pill">NO BOT ATTENDEE</span>
         </div>
         <p className="muted">
-          Open Teams or Google Meet in another browser tab. Select that tab and
-          enable its audio when the browser asks what to share. Only audio is
-          saved.
+          {silent ? "Capture your microphone and meeting audio directly with Gather Desktop. Keep the meeting’s own audio enabled; laptop speakers can remain muted. No meeting window selection is needed. Only audio is saved." : "Open Teams or Google Meet in another browser tab. Select that tab and enable its audio when the browser asks what to share. Only audio is saved."}
         </p>
         {!supported && (
           <div role="alert" className="alert">
@@ -184,6 +191,9 @@ export function RecordMeeting({
             disabled={active || !!result}
             onChange={(e) => setMode(e.target.value as CaptureMode)}
           >
+            <option value="silent_system_audio" disabled={!desktopAvailable}>
+              Silent recording — microphone + system audio{desktopAvailable ? "" : " (Gather Desktop required)"}
+            </option>
             <option value="microphone_and_shared_audio">
               My microphone + meeting tab / shared audio
             </option>
@@ -193,6 +203,9 @@ export function RecordMeeting({
             </option>
           </select>
         </label>
+        {!desktopAvailable && <p className="notice">New: Silent recording captures both sides without speaker playback or a window picker. Open the optional Gather Desktop companion to use it; browser recording remains available.</p>}
+        {silent && seconds >= 15 && !systemAudioDetected && <div role="alert" className="alert">No system-audio signal detected yet. If another participant is speaking, stop and check permissions and the meeting audio output. Do not assume their voice is being recorded.</div>}
+        {silent && <p className="notice">System capture can include other apps and notification sounds. Do not mute the meeting tab or leave its audio session. Keep the microphone enabled for recording. Verify both meters before relying on a muted-speaker recording; device support varies.</p>}
         <p className="muted">
           Microphone-only does not reliably capture other participants.
           Shared-audio-only may omit your own voice. For both sides, choose
@@ -362,7 +375,7 @@ export function RecordMeeting({
         <ol>
           <li>Tell participants and obtain consent.</li>
           <li>Join your Teams or Meet call normally.</li>
-          <li>Start recording here and share the meeting tab with audio.</li>
+          <li>{silent ? "Start recording and confirm system-audio capture. No meeting window picker is needed." : "Start recording here and share the meeting tab with audio."}</li>
           <li>Check both audio meters while people speak.</li>
           <li>Stop, listen, then save and transcribe.</li>
         </ol>

@@ -908,7 +908,8 @@
               "upload",
               "microphone",
               "microphone_and_shared_audio",
-              "shared_audio"
+              "shared_audio",
+              "silent_system_audio"
             ],
             "title": "Capture Source",
             "default": "upload"

@@ -63,3 +63,7 @@ docker-compose.offline.yml   Cached-model offline override
 ```
 
 The application uses local Docker volumes for database, media, models and bootstrap secrets. No external meeting-content provider is enabled. Remote access requires TLS configuration; application deletion does not erase backups or exported files.
+
+## Optional silent desktop recorder
+
+[Gather Desktop setup](docs/SILENT_RECORDING.md) adds microphone + system-audio recording on macOS 14.2+ and Windows, using native loopback with playback suppression and no meeting-window picker. Existing browser recording stays available. Muted-output behavior needs device acceptance testing; it is not yet hardware-verified. Save and transcribe uses the existing processing pipeline.

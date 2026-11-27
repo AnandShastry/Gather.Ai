@@ -1,0 +1,52 @@
+{
+  "name": "gather-desktop",
+  "productName": "Gather Desktop",
+  "version": "0.2.0",
+  "description": "Optional local microphone and system-audio recorder for Gather",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "pack": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac zip",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "ai.gather.desktop",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "policy.cjs",
+      "package.json",
+      "capture.cjs"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "minimumSystemVersion": "14.2",
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.mac.plist",
+      "entitlementsInherit": "entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Record your microphone together with meeting audio after you start a recording.",
+        "NSAudioCaptureUsageDescription": "Capture meeting audio directly while laptop speakers are muted.",
+        "NSScreenCaptureUsageDescription": "Obtain system-audio capture through the desktop capture API. Gather saves audio only."
+      },
+      "target": "zip"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

@@ -188,7 +188,7 @@ def meetings(q: str = Query('', max_length=240), limit: int = Query(100, ge=1, l
     return [brief(m) for m in db.scalars(query.order_by(Meeting.created_at.desc()).offset(offset).limit(limit))]
 
 @app.post('/api/meetings', status_code=202)
-def upload(title: str = Form(..., min_length=1, max_length=240), consent: bool = Form(...), template_id: str = Form(''), capture_source: Literal['upload','microphone','microphone_and_shared_audio','shared_audio'] = Form('upload'), recording_started_at: datetime | None = Form(None), recorded_duration: float | None = Form(None, ge=0, le=14405), file: UploadFile = File(...), user: User = Depends(current_user), db: Session = Depends(get_db)):
+def upload(title: str = Form(..., min_length=1, max_length=240), consent: bool = Form(...), template_id: str = Form(''), capture_source: Literal['upload','microphone','microphone_and_shared_audio','shared_audio','silent_system_audio'] = Form('upload'), recording_started_at: datetime | None = Form(None), recorded_duration: float | None = Form(None, ge=0, le=14405), file: UploadFile = File(...), user: User = Depends(current_user), db: Session = Depends(get_db)):
     if not consent:
         raise HTTPException(400, 'Recording consent attestation is required')
     suffix = Path(file.filename or '').suffix.lower()

@@ -25,6 +25,7 @@ jobs:
       - run: cd backend && pytest -q
       - run: cd backend && alembic upgrade head && PYTHONPATH=. python ../scripts/postgres_check.py
       - run: cd frontend && npm ci && npm run test && npm run build
+      - run: node --test desktop/test/*.test.cjs
       - run: docker compose config -q && docker compose -f docker-compose.yml -f docker-compose.gpu.yml config -q
       - run: docker compose build
       - run: docker compose up -d --wait db redis api web

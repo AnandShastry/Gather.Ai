@@ -1,11 +1,11 @@
-# Validation report — 26 November 2026
+# Validation report — 27 November 2026
 
 ## Passed in this session
 
 | Check | Result and scope |
 |---|---|
-| Backend automated suite | **24 passed**. FastAPI TestClient + SQLite and controlled Redis/model doubles. Three tests execute real FFmpeg/FFprobe against the included speech fixture. |
-| Recorder automated suite | **7 passed**. Vitest with browser API doubles: audio-only mixing output, pause accounting, missing shared audio, denied microphone, source termination, pending-permission cleanup and disposal. These are not hardware recording tests. |
+| Backend automated suite | **25 passed**. FastAPI TestClient + SQLite and controlled Redis/model doubles. Three tests execute real FFmpeg/FFprobe against the included speech fixture. |
+| Recorder automated suite | **11 passed**. Vitest with browser API doubles: audio-only mixing output, pause accounting, missing shared audio, denied microphone, source termination, pending-permission cleanup and disposal. These are not hardware recording tests. |
 | Frontend typecheck/build | TypeScript and Vite production build passed after recording integration and component separation. |
 | Compose validation | Default CPU, NVIDIA override and offline override all passed `docker compose ... config -q`. This validates configuration, not image builds or execution. |
 | Database migration SQL | Alembic offline PostgreSQL SQL generation passed through revisions 001 and 002. Live PostgreSQL migration not run. |
@@ -65,3 +65,7 @@ For browser capture, follow PLATFORMS.md, verify both input meters, record both 
 
 ## Release limits
 This is production-oriented source, not a production-certified deployment. Direct Python dependencies are pinned; transitive Python dependencies and container image digests are not fully locked. Frontend dependencies have a package lock. Perform dependency review and deployment-specific TLS, secrets, monitoring, backup/restore and capacity checks before production rollout. Optional external AI providers, attendance bots, real-time transcription and conversational RAG are not implemented in this Phase 1 release.
+
+## Desktop addition
+
+10 native policy/capture tests passed with Electron API doubles. Frontend production build and all 25 backend / 11 recorder tests passed. Mac ARM64 development app packaging completed; this is not a hardware capture test. Real muted-output capture and Windows packaging remain unverified. Follow SILENT_RECORDING.md before relying on the new mode.

@@ -1,8 +1,9 @@
-/** Browser-only capture. No meeting bot and no content leaves the browser until upload. */
+/** Browser and optional desktop loopback capture. No meeting bot and no content leaves the browser until upload. */
 export type CaptureMode =
   | "microphone_and_shared_audio"
   | "microphone"
-  | "shared_audio";
+  | "shared_audio"
+  | "silent_system_audio";
 export type CaptureState =
   | "idle"
   | "acquiring"
@@ -27,6 +28,7 @@ export type CaptureDependencies = {
   Recorder: typeof MediaRecorder;
   Context: typeof AudioContext;
   clock: () => number;
+  nativeSystemAudio?: boolean;
 };
 const MAX_BYTES = 256 * 1024 * 1024;
 export const MAX_RECORDING_SECONDS = 4 * 60 * 60;
@@ -57,6 +59,7 @@ export class LocalRecorder {
       Recorder: MediaRecorder,
       Context: AudioContext,
       clock: () => performance.now(),
+      nativeSystemAudio: typeof window !== "undefined" && window.gatherDesktop?.systemAudio === true,
     },
   ) {}
 
@@ -105,13 +108,15 @@ export class LocalRecorder {
     this.change("acquiring");
     try {
       const sources: { name: string; stream: MediaStream }[] = [];
+      const silent = mode === "silent_system_audio";
+      if (silent && !this.deps.nativeSystemAudio) throw new Error("Silent recording requires Gather Desktop on Windows or macOS 14.2+. The existing browser recording options remain available.");
       if (mode !== "microphone") {
         if (!this.deps.devices.getDisplayMedia)
           throw new Error(
             "This browser cannot share meeting audio. Use Chrome or Edge, or select microphone-only recording.",
           );
         const shared = await this.deps.devices.getDisplayMedia({
-          video: { displaySurface: "browser" },
+          video: silent ? { displaySurface: "monitor", width: 320, height: 180, frameRate: 1 } : { displaySurface: "browser" },
           audio: true,
           systemAudio: "include",
           selfBrowserSurface: "exclude",
@@ -124,9 +129,9 @@ export class LocalRecorder {
         }
         if (!shared.getAudioTracks().length)
           throw new Error(
-            "No shared audio was provided. Select the Teams or Meet browser tab and enable “Share tab audio”. Window/system audio may not be available on your OS.",
+            silent ? "No system audio was provided. Check Gather Desktop system-audio permissions; microphone-only fallback was not used." : "No shared audio was provided. Select the Teams or Meet browser tab and enable “Share tab audio”. Window/system audio may not be available on your OS.",
           );
-        sources.push({ name: "Meeting / shared audio", stream: shared });
+        sources.push({ name: silent ? "Meeting / system audio" : "Meeting / shared audio", stream: shared });
       }
       if (mode !== "shared_audio") {
         const microphone = await this.deps.devices.getUserMedia({
@@ -149,7 +154,7 @@ export class LocalRecorder {
         )
       )
         throw new Error(
-          "Capture ended before recording could start. Please try again.",
+          silent ? "System-audio capture ended before recording started. On macOS, allow Gather Desktop in System Settings → Privacy & Security → Microphone and Screen & System Audio Recording, then relaunch it." : "Capture ended before recording could start. Please try again.",
         );
       this.context = new this.deps.Context();
       if (this.context.state === "suspended") await this.context.resume();

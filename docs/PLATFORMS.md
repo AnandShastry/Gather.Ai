@@ -1,6 +1,6 @@
 # macOS, Windows and Linux
 
-Gather uses the same Linux containers on all three host platforms. Its web interface runs in your browser; there is no native desktop app or meeting attendee bot. Local browser audio recording is included in Phase 1. The default deployment uses CPU inference.
+Gather uses the same Linux containers on all three host platforms. Its web interface runs in your browser; an optional native desktop recording companion is also available, without a meeting attendee bot. See [Silent desktop recording](SILENT_RECORDING.md) for microphone plus system audio without a window picker. Local browser audio recording is included in Phase 1. The default deployment uses CPU inference.
 
 | Host | Installation | Acceleration and validation |
 |---|---|---|

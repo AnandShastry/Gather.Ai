@@ -30,3 +30,5 @@ Interactive OpenAPI: `http://localhost:8080/api/docs`. Machine-readable specific
 Typical statuses: 401 unauthenticated; 403 administrator or origin failure; 404 nonexistent or unauthorized meeting; 409 invalid job state; 413 upload size exceeded; 415 unsupported extension; 422 request validation error; 429 login throttled; 503 unavailable dependency.
 
 Upload is durable before dispatch: Redis dispatch failure leaves a queued database row for the scheduled recovery task. Job failures retry up to three attempts and then require manual retry. HTTP 202 means accepted, not transcribed. A misleading file extension is accepted at ingestion but rejected by FFprobe in the worker. Auth cookies are Secure when `COOKIE_SECURE=true`; use TLS remotely.
+
+`capture_source` also accepts `silent_system_audio` for the optional desktop companion. It uses the same queued transcription pipeline as other recording sources.

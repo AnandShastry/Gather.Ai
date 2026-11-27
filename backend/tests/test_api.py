@@ -110,3 +110,16 @@ def test_browser_capture_playback_uses_seekable_wav(context):
     (config.media_dir/mid/'normalized.wav').write_bytes(b'RIFF-normalized-test')
     assert client.get('/api/meetings/'+mid+'/media').content==b'RIFF-normalized-test'
     assert client.get('/api/meetings/'+mid+'/media?original=true').content==b'RIFF-test-data'
+
+
+def test_silent_capture_is_additive_and_uses_same_transcription_queue(context):
+    client,factory,_,_=context
+    for source in ('upload','microphone','shared_audio','microphone_and_shared_audio','silent_system_audio'):
+        response=upload(client,capture_source=source)
+        assert response.status_code==202
+        mid=response.json()['id']
+        with factory() as db:
+            meeting=db.get(Meeting,mid)
+            assert meeting.status=='queued'
+            assert meeting.capture_metadata['source']==source
+        assert client.get('/api/meetings/'+mid).json()['capture']['source']==source
