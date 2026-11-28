@@ -1,6 +1,6 @@
 # macOS, Windows and Linux
 
-Gather uses the same Linux containers on all three host platforms. Its web interface runs in your browser; an optional native desktop recording companion is also available, without a meeting attendee bot. See [Silent desktop recording](SILENT_RECORDING.md) for microphone plus system audio without a window picker. Local browser audio recording is included in Phase 1. The default deployment uses CPU inference.
+Vakyasmriti uses the same Linux containers on all three host platforms. Its web interface runs in your browser; an optional native desktop recording companion is also available, without a meeting attendee bot. See [Silent desktop recording](SILENT_RECORDING.md) for microphone plus system audio without a window picker. Local browser audio recording is included in Phase 1. The default deployment uses CPU inference.
 
 | Host | Installation | Acceleration and validation |
 |---|---|---|
@@ -46,15 +46,15 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
 This configuration is not validated on a Windows GPU here. CPU mode is the baseline. Do not use the NVIDIA override on a Mac.
 
 ## Recording Teams / Meet on either platform
-1. Join the call normally in a **Chrome or Edge browser tab**. Do not invite Gather as an attendee.
+1. Join the call normally in a **Chrome or Edge browser tab**. Do not invite Vakyasmriti as an attendee.
 2. Tell participants that you are recording and obtain required consent.
-3. In Gather, open **Record meeting**, name it, choose **My microphone + meeting tab / shared audio**, and check the consent box.
-4. Click **Start recording**. In the browser picker, select the meeting tab and enable **Share tab audio** (wording varies). Grant microphone access. If the selected source has no audio track, Gather rejects the setup and explains how to retry.
+3. In Vakyasmriti, open **Record meeting**, name it, choose **My microphone + meeting tab / shared audio**, and check the consent box.
+4. Click **Start recording**. In the browser picker, select the meeting tab and enable **Share tab audio** (wording varies). Grant microphone access. If the selected source has no audio track, Vakyasmriti rejects the setup and explains how to retry.
 5. Watch both input meters while you and someone else speak. Use Pause/Resume as needed. Stopping screen/tab sharing also stops and retains the partial recording.
 6. Click **Stop recording**, listen to the result, optionally **Download audio**, then **Save and transcribe**.
 
-Browser screen-capture APIs require a screen/video selection even though Gather saves only the mixed audio. Teams **desktop app** audio and whole-system audio depend on browser/OS support; they are not guaranteed. Use Teams/Meet in a browser tab when available. A microphone-only recording may omit remote speakers; shared-audio-only may omit your voice. Recording does not post a notice inside Teams/Meet: you must inform participants yourself.
+Browser screen-capture APIs require a screen/video selection even though Vakyasmriti saves only the mixed audio. Teams **desktop app** audio and whole-system audio depend on browser/OS support; they are not guaranteed. Use Teams/Meet in a browser tab when available. A microphone-only recording may omit remote speakers; shared-audio-only may omit your voice. Recording does not post a notice inside Teams/Meet: you must inform participants yourself.
 
-Capture requires localhost or HTTPS. Keep Gather open and the computer awake; chunks remain in browser memory until saved/downloaded. Crashes/reloads can lose unsaved audio. Live transcription while speaking is still Phase 2. Browser permissions and real multi-party audio capture have not been tested with the user's devices.
+Capture requires localhost or HTTPS. Keep Vakyasmriti open and the computer awake; chunks remain in browser memory until saved/downloaded. Crashes/reloads can lose unsaved audio. Live transcription while speaking is still Phase 2. Browser permissions and real multi-party audio capture have not been tested with the user's devices.
 
 API references: [getDisplayMedia limitations](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia), [Chrome sharing controls](https://developer.chrome.com/docs/web-platform/screen-sharing-controls), [MediaRecorder](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder).

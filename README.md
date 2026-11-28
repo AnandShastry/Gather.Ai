@@ -1,4 +1,4 @@
-# Gather — self-hosted meeting intelligence
+# Vakyasmriti — self-hosted meeting intelligence
 
 A Phase 1 implementation with local browser recording, uploads, asynchronous transcription, optional speaker diarization, evidence-linked meeting notes, editable transcripts, action tracking, search and exports. React/TypeScript/Tailwind + FastAPI + Celery/Redis + PostgreSQL/pgvector + faster-whisper + Ollama.
 
@@ -16,7 +16,7 @@ docker compose exec api cat /data/secrets/bootstrap-password
 Change the password in Settings. Model initialization downloads local model weights; workers wait for Ollama model pulls to complete. All inference is intended to run on your own infrastructure, without mandatory paid API keys. Automatic diarization requires separately accepted model terms and the optional worker image; manual speaker labels are the default.
 
 ## Record Teams / Google Meet — no attendee bot
-Join the meeting in a Chrome or Edge tab, inform participants and obtain consent, then open **Record meeting** in Gather. Choose microphone + shared audio, start, and select the meeting tab with its audio enabled. Pause/resume/stop are available. Preview or download the result, then choose **Save and transcribe**. Missing shared audio causes an explicit setup error.
+Join the meeting in a Chrome or Edge tab, inform participants and obtain consent, then open **Record meeting** in Vakyasmriti. Choose microphone + shared audio, start, and select the meeting tab with its audio enabled. Pause/resume/stop are available. Preview or download the result, then choose **Save and transcribe**. Missing shared audio causes an explicit setup error.
 
 This records audio during the call and transcribes **after** recording stops. It does not join the call, add an attendee, or transcribe in real time. Desktop-app/system-audio capture varies by browser/OS; browser-tab audio is the intended path. Keep the recording tab open; unsaved audio is held in browser memory.
 
@@ -66,14 +66,14 @@ The application uses local Docker volumes for database, media, models and bootst
 
 ## Optional silent desktop recorder
 
-[Gather Desktop setup](docs/SILENT_RECORDING.md) adds microphone + system-audio recording on macOS 14.2+ and Windows, using native loopback with playback suppression and no meeting-window picker. Existing browser recording stays available. Muted-output behavior needs device acceptance testing; it is not yet hardware-verified. Save and transcribe uses the existing processing pipeline.
+[Vakyasmriti Desktop setup](docs/SILENT_RECORDING.md) adds microphone + system-audio recording on macOS 14.2+ and Windows, using native loopback with playback suppression and no meeting-window picker. Existing browser recording stays available. Muted-output behavior needs device acceptance testing; it is not yet hardware-verified. Save and transcribe uses the existing processing pipeline.
 
 ## Interface screenshots
 
 These screenshots use fictional demo data. The recorder image shows the desktop interface with a simulated capability flag; it is not evidence of successful hardware capture.
 
 ### Dashboard
-![Gather dashboard with demo meeting](docs/screenshots/dashboard.png)
+![Vakyasmriti dashboard with demo meeting](docs/screenshots/dashboard.png)
 
 ### Silent recorder
 ![Microphone and system-audio recorder setup](docs/screenshots/recorder.png)

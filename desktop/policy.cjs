@@ -5,7 +5,7 @@ function serverURL(value = 'http://localhost:8080') {
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if (url.username || url.password || url.search || url.hash || url.pathname !== '/' ||
       !(url.protocol === 'https:' || (url.protocol === 'http:' && loopback))) {
-    throw new Error('GATHER_SERVER_URL must be a localhost HTTP origin or an HTTPS origin, without credentials, path or query.');
+    throw new Error('VAKYASMRITI_SERVER_URL must be a localhost HTTP origin or an HTTPS origin, without credentials, path or query.');
   }
   return url.origin;
 }

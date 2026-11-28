@@ -29,7 +29,7 @@ export function RecordMeeting({
 }) {
   const [title, setTitle] = useState(""),
     [consent, setConsent] = useState(false),
-    [mode, setMode] = useState<CaptureMode>(window.gatherDesktop?.systemAudio ? "silent_system_audio" : "microphone_and_shared_audio"),
+    [mode, setMode] = useState<CaptureMode>(window.vakyasmritiDesktop?.systemAudio ? "silent_system_audio" : "microphone_and_shared_audio"),
     [state, setState] = useState<CaptureState>("idle"),
     [seconds, setSeconds] = useState(0),
     [systemAudioDetected, setSystemAudioDetected] = useState(false),
@@ -47,7 +47,7 @@ export function RecordMeeting({
     !!navigator.mediaDevices?.getUserMedia &&
     window.isSecureContext;
   const silent = mode === "silent_system_audio";
-  const desktopAvailable = window.gatherDesktop?.systemAudio === true;
+  const desktopAvailable = window.vakyasmritiDesktop?.systemAudio === true;
   const active =
     state === "recording" || state === "paused" || state === "acquiring";
   useEffect(() => {
@@ -56,7 +56,7 @@ export function RecordMeeting({
     return () => {
       mounted.current = false;
       recorder.current?.dispose();
-      window.gatherDesktop?.captureState("idle");
+      window.vakyasmritiDesktop?.captureState("idle");
     };
   }, []);
   useEffect(() => {
@@ -99,7 +99,7 @@ export function RecordMeeting({
     const next = new LocalRecorder({
       state: (s) => {
         if (mounted.current) setState(s);
-        window.gatherDesktop?.captureState(s);
+        window.vakyasmritiDesktop?.captureState(s);
       },
       complete: (r) => {
         if (mounted.current) {
@@ -164,12 +164,12 @@ export function RecordMeeting({
           <span className="pill">NO BOT ATTENDEE</span>
         </div>
         <p className="muted">
-          {silent ? "Capture your microphone and meeting audio directly with Gather Desktop. Keep the meeting’s own audio enabled; laptop speakers can remain muted. No meeting window selection is needed. Only audio is saved." : "Open Teams or Google Meet in another browser tab. Select that tab and enable its audio when the browser asks what to share. Only audio is saved."}
+          {silent ? "Capture your microphone and meeting audio directly with Vakyasmriti Desktop. Keep the meeting’s own audio enabled; laptop speakers can remain muted. No meeting window selection is needed. Only audio is saved." : "Open Teams or Google Meet in another browser tab. Select that tab and enable its audio when the browser asks what to share. Only audio is saved."}
         </p>
         {!supported && (
           <div role="alert" className="alert">
             Recording requires a browser with MediaRecorder and microphone
-            access, on localhost or HTTPS. Open Gather in a current Chrome or
+            access, on localhost or HTTPS. Open Vakyasmriti in a current Chrome or
             Edge browser.
           </div>
         )}
@@ -192,7 +192,7 @@ export function RecordMeeting({
             onChange={(e) => setMode(e.target.value as CaptureMode)}
           >
             <option value="silent_system_audio" disabled={!desktopAvailable}>
-              Silent recording — microphone + system audio{desktopAvailable ? "" : " (Gather Desktop required)"}
+              Silent recording — microphone + system audio{desktopAvailable ? "" : " (Vakyasmriti Desktop required)"}
             </option>
             <option value="microphone_and_shared_audio">
               My microphone + meeting tab / shared audio
@@ -203,7 +203,7 @@ export function RecordMeeting({
             </option>
           </select>
         </label>
-        {!desktopAvailable && <p className="notice">New: Silent recording captures both sides without speaker playback or a window picker. Open the optional Gather Desktop companion to use it; browser recording remains available.</p>}
+        {!desktopAvailable && <p className="notice">New: Silent recording captures both sides without speaker playback or a window picker. Open the optional Vakyasmriti Desktop companion to use it; browser recording remains available.</p>}
         {silent && seconds >= 15 && !systemAudioDetected && <div role="alert" className="alert">No system-audio signal detected yet. If another participant is speaking, stop and check permissions and the meeting audio output. Do not assume their voice is being recorded.</div>}
         {silent && <p className="notice">System capture can include other apps and notification sounds. Do not mute the meeting tab or leave its audio session. Keep the microphone enabled for recording. Verify both meters before relying on a muted-speaker recording; device support varies.</p>}
         <p className="muted">
@@ -253,7 +253,7 @@ export function RecordMeeting({
           <p className="muted">
             {state === "paused"
               ? "Capture is paused. Audio will not be added until you resume."
-              : "Recording notice: this computer is capturing the selected audio. Participants are not automatically notified by Gather."}
+              : "Recording notice: this computer is capturing the selected audio. Participants are not automatically notified by Vakyasmriti."}
           </p>
         )}
         {active &&
@@ -391,7 +391,7 @@ export function RecordMeeting({
         </p>
         <p className="muted">
           Desktop-app/system-audio capture depends on your OS and browser. If no
-          audio is supplied, Gather stops setup with an explanation. Use the
+          audio is supplied, Vakyasmriti stops setup with an explanation. Use the
           meeting’s browser tab when possible.
         </p>
       </aside>

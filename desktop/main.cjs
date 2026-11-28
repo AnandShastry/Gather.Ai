@@ -1,29 +1,34 @@
 'use strict';
 const path = require('node:path');
 const os = require('node:os');
+const fs = require('node:fs');
 const {app, BrowserWindow, desktopCapturer, dialog, ipcMain, powerSaveBlocker, session} = require('electron');
 const {serverURL, sameOrigin, supportedSystemAudio, trustedFrame, allowedMedia} = require('./policy.cjs');
 
 const {createCaptureHandler} = require('./capture.cjs');
 
-const origin = serverURL(process.env.GATHER_SERVER_URL);
+const origin = serverURL(process.env.VAKYASMRITI_SERVER_URL || process.env.GATHER_SERVER_URL);
 const supportsAudio = supportedSystemAudio(process.platform, os.release());
 let window, blocker;
 function releasePowerBlocker() {
   if (blocker !== undefined && powerSaveBlocker.isStarted(blocker)) powerSaveBlocker.stop(blocker);
   blocker = undefined;
 }
-app.setName('Gather Desktop');
+// Reuse the previous local profile when upgrading; do not discard saved sign-in state.
+const legacyProfile = path.join(app.getPath('appData'), 'Gather Desktop');
+const useLegacyProfile = fs.existsSync(legacyProfile);
+if (useLegacyProfile) app.setPath('userData', legacyProfile);
+app.setName('Vakyasmriti Desktop');
 app.whenReady().then(() => {
   // Dedicated persistent cookie jar; separate from unrelated browsers/app webviews.
-  const ses = session.fromPartition('persist:gather');
+  const ses = session.fromPartition(useLegacyProfile ? 'persist:gather' : 'persist:vakyasmriti');
   window = new BrowserWindow({
-    title: 'Gather Desktop', width: 1280, height: 860, minWidth: 760, minHeight: 600,
+    title: 'Vakyasmriti Desktop', width: 1280, height: 860, minWidth: 760, minHeight: 600,
     webPreferences: {
       session: ses, preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true, contextIsolation: true, nodeIntegration: false,
       webSecurity: true, backgroundThrottling: false,
-      additionalArguments: [`--gather-system-audio=${supportsAudio ? '1' : '0'}`],
+      additionalArguments: [`--vakyasmriti-system-audio=${supportsAudio ? '1' : '0'}`],
     },
   });
   const contents = window.webContents;
@@ -42,11 +47,11 @@ app.whenReady().then(() => {
     return webContents === contents && details.isMainFrame === true && sameOrigin(requestingOrigin, origin) && allowedMedia(permission, details);
   });
   ses.setDisplayMediaRequestHandler(createCaptureHandler({contents, window, origin, supportsAudio, desktopCapturer, dialog}), {useSystemPicker:false});
-  ipcMain.on('gather:capture-state', (event, state) => {
+  ipcMain.on('vakyasmriti:capture-state', (event, state) => {
     if (event.sender !== contents || !trustedFrame(event.senderFrame, contents.mainFrame, origin)) return;
     if (!['idle','acquiring','recording','paused','stopped'].includes(state)) return;
     const active = ['acquiring','recording','paused'].includes(state);
-    window.setTitle(active ? `Gather Desktop — ${state.toUpperCase()}` : 'Gather Desktop');
+    window.setTitle(active ? `Vakyasmriti Desktop — ${state.toUpperCase()}` : 'Vakyasmriti Desktop');
     if (active && blocker === undefined) blocker = powerSaveBlocker.start('prevent-app-suspension');
     if (!active) releasePowerBlocker();
   });
@@ -59,8 +64,8 @@ app.whenReady().then(() => {
     if (answer.response === 1 && window) window.destroy();
   });
   window.loadURL(origin).catch(() => dialog.showMessageBox(window, {
-    type:'error', title:'Gather server unavailable', message:`Cannot open ${origin}`,
-    detail:'Start the Gather Docker services, then relaunch Gather Desktop. The companion does not replace the local server.',
+    type:'error', title:'Vakyasmriti server unavailable', message:`Cannot open ${origin}`,
+    detail:'Start the Vakyasmriti Docker services, then relaunch Vakyasmriti Desktop. The companion does not replace the local server.',
   }));
 });
 app.on('window-all-closed', () => app.quit());

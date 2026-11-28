@@ -1,4 +1,4 @@
-# Using Gather
+# Using Vakyasmriti
 
 1. Sign in with the administrator-provided account. Administrators can create member or admin accounts in Settings. Members can see and change their own meetings; admins can access all meetings. There is no public registration or meeting-sharing feature in Phase 1.
 2. To capture a call now, use **Record meeting**; follow `PLATFORMS.md` for sharing the meeting tab and microphone without a bot. Stop and preview the recording, then save and transcribe. For an existing file, choose **Upload recording**, enter a title, select MP3/WAV/M4A/MP4/WebM and a summary template. Confirm that required participant consent has been obtained. The system stores your attestation; it does not contact participants to obtain consent.

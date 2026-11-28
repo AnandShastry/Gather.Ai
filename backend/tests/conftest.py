@@ -1,7 +1,7 @@
 import os
 os.environ['DATABASE_URL'] = 'sqlite://'
-os.environ['MEDIA_DIR'] = '/tmp/gather-test-media'
-os.environ['SECRETS_DIR'] = '/tmp/gather-test-secrets'
+os.environ['MEDIA_DIR'] = '/tmp/vakyasmriti-test-media'
+os.environ['SECRETS_DIR'] = '/tmp/vakyasmriti-test-secrets'
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker

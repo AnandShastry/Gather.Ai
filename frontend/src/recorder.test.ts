@@ -210,7 +210,7 @@ describe("local recording lifecycle", () => {
 describe("additional silent recording mode", () => {
   it("requires the companion and never falls back to browser/microphone-only", async () => {
     const {engine, devices} = setup();
-    await expect(engine.start("silent_system_audio")).rejects.toThrow("Gather Desktop");
+    await expect(engine.start("silent_system_audio")).rejects.toThrow("Vakyasmriti Desktop");
     expect(devices.getDisplayMedia).not.toHaveBeenCalled();
     expect(devices.getUserMedia).not.toHaveBeenCalled();
   });

@@ -1,0 +1,22 @@
+name: Demo interface screenshots
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm --prefix frontend ci
+      - run: npm install --no-save --package-lock=false playwright@1.65.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm --prefix frontend run dev -- --host 127.0.0.1 --port 4179 > /tmp/demo-vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:4179 >/dev/null && break || sleep 1; done
+          node scripts/capture-demo.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-screenshots
+          path: docs/screenshots/*.png

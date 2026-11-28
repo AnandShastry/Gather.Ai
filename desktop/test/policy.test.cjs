@@ -4,7 +4,7 @@ const {serverURL, sameOrigin, supportedSystemAudio, allowedMedia, allowedCapture
 
 test('trusted server origin rejects credentials, insecure remote HTTP, paths and queries', () => {
   assert.equal(serverURL(), 'http://localhost:8080');
-  assert.equal(serverURL('https://gather.example'), 'https://gather.example');
+  assert.equal(serverURL('https://vakyasmriti.example'), 'https://vakyasmriti.example');
   for (const url of ['http://remote.example','https://user:secret@site.example','file:///tmp/app','http://localhost:8080?token=x','http://localhost:8080/path']) assert.throws(()=>serverURL(url));
   assert.equal(sameOrigin('http://localhost:8080.evil.example', 'http://localhost:8080'), false);
 });

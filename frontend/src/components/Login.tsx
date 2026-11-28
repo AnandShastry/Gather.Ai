@@ -11,7 +11,7 @@ export function Login({ onLogin }: { onLogin: (u: User) => void }) {
     <div className="login">
       <div className="login-brand">
         <AudioLines size={35} />
-        <h1>gather.</h1>
+        <h1>vakyasmriti.</h1>
         <p>
           A little more clarity.
           <br />
@@ -37,7 +37,7 @@ export function Login({ onLogin }: { onLogin: (u: User) => void }) {
         }}
       >
         <p className="eyebrow">WELCOME TO YOUR WORKSPACE</p>
-        <h2>Sign in to Gather</h2>
+        <h2>Sign in to Vakyasmriti</h2>
         <p className="muted">Use the account created by your administrator.</p>
         {error && (
           <p role="alert" className="alert">

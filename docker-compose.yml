@@ -1,3 +1,4 @@
+# Retain the existing storage namespace so upgrades reuse recordings and database volumes.
 name: gather
 x-app-env: &app-env
   DATABASE_URL: postgresql+psycopg://meeting:${POSTGRES_PASSWORD:-local-compose-only}@db:5432/meeting

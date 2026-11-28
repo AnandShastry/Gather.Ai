@@ -59,7 +59,7 @@ export class LocalRecorder {
       Recorder: MediaRecorder,
       Context: AudioContext,
       clock: () => performance.now(),
-      nativeSystemAudio: typeof window !== "undefined" && window.gatherDesktop?.systemAudio === true,
+      nativeSystemAudio: typeof window !== "undefined" && window.vakyasmritiDesktop?.systemAudio === true,
     },
   ) {}
 
@@ -109,7 +109,7 @@ export class LocalRecorder {
     try {
       const sources: { name: string; stream: MediaStream }[] = [];
       const silent = mode === "silent_system_audio";
-      if (silent && !this.deps.nativeSystemAudio) throw new Error("Silent recording requires Gather Desktop on Windows or macOS 14.2+. The existing browser recording options remain available.");
+      if (silent && !this.deps.nativeSystemAudio) throw new Error("Silent recording requires Vakyasmriti Desktop on Windows or macOS 14.2+. The existing browser recording options remain available.");
       if (mode !== "microphone") {
         if (!this.deps.devices.getDisplayMedia)
           throw new Error(
@@ -129,7 +129,7 @@ export class LocalRecorder {
         }
         if (!shared.getAudioTracks().length)
           throw new Error(
-            silent ? "No system audio was provided. Check Gather Desktop system-audio permissions; microphone-only fallback was not used." : "No shared audio was provided. Select the Teams or Meet browser tab and enable “Share tab audio”. Window/system audio may not be available on your OS.",
+            silent ? "No system audio was provided. Check Vakyasmriti Desktop system-audio permissions; microphone-only fallback was not used." : "No shared audio was provided. Select the Teams or Meet browser tab and enable “Share tab audio”. Window/system audio may not be available on your OS.",
           );
         sources.push({ name: silent ? "Meeting / system audio" : "Meeting / shared audio", stream: shared });
       }
@@ -154,7 +154,7 @@ export class LocalRecorder {
         )
       )
         throw new Error(
-          silent ? "System-audio capture ended before recording started. On macOS, allow Gather Desktop in System Settings → Privacy & Security → Microphone and Screen & System Audio Recording, then relaunch it." : "Capture ended before recording could start. Please try again.",
+          silent ? "System-audio capture ended before recording started. On macOS, allow Vakyasmriti Desktop in System Settings → Privacy & Security → Microphone and Screen & System Audio Recording, then relaunch it." : "Capture ended before recording could start. Please try again.",
         );
       this.context = new this.deps.Context();
       if (this.context.state === "suspended") await this.context.resume();

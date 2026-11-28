@@ -153,7 +153,7 @@ export function App() {
             <AudioLines size={25} />
           </div>
           <span>
-            gather<span className="brand-dot">.</span>
+            vakyasmriti<span className="brand-dot">.</span>
           </span>
           <button
             className="mobile-only icon"
@@ -527,7 +527,7 @@ export function App() {
           )}
         </div>
         <footer>
-          Gather · Self-hosted meeting intelligence{" "}
+          Vakyasmriti · Self-hosted meeting intelligence{" "}
           <span>Developed by Anand Shastry</span>
         </footer>
       </main>

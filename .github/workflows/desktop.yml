@@ -10,10 +10,10 @@ jobs:
         include:
           - os: macos-latest
             command: dist:mac
-            artifact: Gather-Desktop-macOS
+            artifact: Vakyasmriti-Desktop-macOS
           - os: windows-latest
             command: dist:win
-            artifact: Gather-Desktop-Windows
+            artifact: Vakyasmriti-Desktop-Windows
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

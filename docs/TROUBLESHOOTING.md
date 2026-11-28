@@ -29,5 +29,5 @@ Application logs omit transcript contents, credentials and model response bodies
 - **Only your voice or only remote voices:** inspect the selected capture mode and both meters; use microphone + shared audio for both sides. Headphones help avoid feedback/duplicate audio.
 - **Stopped when sharing ended:** this is intentional. The partial recording remains available to preview/download/upload.
 - **Tab closed or browser crashed before saving:** Phase 1 keeps chunks in memory. The recording may be unrecoverable; download or save it after stopping. Do not leave the tab before saving.
-- **Cannot play/seek a newly recorded WebM:** preview support varies. After processing, Gather serves normalized WAV for browser recordings to support seeking; `?original=true` accesses the original container.
+- **Cannot play/seek a newly recorded WebM:** preview support varies. After processing, Vakyasmriti serves normalized WAV for browser recordings to support seeking; `?original=true` accesses the original container.
 - **Recording controls absent in embedded browser:** open localhost in a full Chrome/Edge browser that exposes capture permissions. No browser/OS audio capability is assumed solely from the OS name.

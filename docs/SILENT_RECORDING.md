@@ -1,10 +1,10 @@
 # Silent desktop recording
 
-The optional Gather Desktop companion adds **Silent recording — microphone + system audio**. Existing browser recording and file upload remain available. It captures the system audio mix directly together with your microphone; it does not rely on meeting voices coming out of your speakers. No attendee bot or meeting-window selection is required. Recording starts explicitly, with participant consent and OS permissions, and has a visible status.
+The optional Vakyasmriti Desktop companion adds **Silent recording — microphone + system audio**. Existing browser recording and file upload remain available. It captures the system audio mix directly together with your microphone; it does not rely on meeting voices coming out of your speakers. No attendee bot or meeting-window selection is required. Recording starts explicitly, with participant consent and OS permissions, and has a visible status.
 
 ## Run
 
-Start/update the Gather server from the repository root:
+Start/update the Vakyasmriti server from the repository root:
 
 ```sh
 docker compose up -d --build
@@ -18,10 +18,10 @@ npm ci
 npm start
 ```
 
-The companion opens http://localhost:8080. Sign in with your existing Gather account. For a different server, set `GATHER_SERVER_URL` to its HTTPS origin before starting (PowerShell: `$env:GATHER_SERVER_URL = 'https://gather.example.com'`; shell: `export GATHER_SERVER_URL=https://gather.example.com`). Paths, credentials and insecure remote HTTP are rejected.
+The companion opens http://localhost:8080. Sign in with your existing Vakyasmriti account. For a different server, set `VAKYASMRITI_SERVER_URL` to its HTTPS origin before starting (PowerShell: `$env:VAKYASMRITI_SERVER_URL = 'https://vakyasmriti.example.com'`; shell: `export VAKYASMRITI_SERVER_URL=https://vakyasmriti.example.com`). Paths, credentials and insecure remote HTTP are rejected.
 
 1. Join Teams or Meet normally. Keep meeting/tab audio enabled and the recording microphone available. Laptop speaker volume can remain muted; muting the meeting application itself removes the audio to be captured.
-2. In Gather Desktop choose Record meeting → Silent recording — microphone + system audio, acknowledge participant consent and Start recording. Confirm the native recording prompt and grant requested OS microphone/audio/screen permissions. No meeting-window picker is shown.
+2. In Vakyasmriti Desktop choose Record meeting → Silent recording — microphone + system audio, acknowledge participant consent and Start recording. Confirm the native recording prompt and grant requested OS microphone/audio/screen permissions. No meeting-window picker is shown.
 3. Speak and have another participant speak. Check both input meters. A warning appears after 15 seconds without detected system-audio signal; signal detection is not proof of intelligible speech.
 4. Stop, listen to both voices, then Save and transcribe. The existing background transcription pipeline processes the saved recording; live transcription is not included.
 
@@ -41,4 +41,8 @@ References: [Electron capture support](https://www.electronjs.org/docs/latest/ap
 
 ## Local macOS development signature
 
-If the unsigned release download is rejected by macOS, build from the local checkout using `npm run pack:local:mac` in `desktop`. This signs the local app ad hoc, verifies its nested code signatures, and checks that the Electron runtime loads. This development build omits hardened runtime because ad-hoc signatures have no Developer Team ID; production builds retain hardened runtime and require Developer ID signing. It does not provide Apple Developer ID signing or notarization and does not bypass Gatekeeper on downloaded apps. The app is in `desktop/dist/mac-arm64/Gather Desktop.app` on Apple Silicon.
+If the unsigned release download is rejected by macOS, build from the local checkout using `npm run pack:local:mac` in `desktop`. This signs the local app ad hoc, verifies its nested code signatures, and checks that the Electron runtime loads. This development build omits hardened runtime because ad-hoc signatures have no Developer Team ID; production builds retain hardened runtime and require Developer ID signing. It does not provide Apple Developer ID signing or notarization and does not bypass Gatekeeper on downloaded apps. The app is in `desktop/dist/mac-arm64/Vakyasmriti Desktop.app` on Apple Silicon.
+
+## Upgrading to Vakyasmriti
+
+The Compose project storage namespace remains `gather` to reuse existing databases, models, recordings and credentials. Do not delete or rename volumes. The desktop companion reuses an existing Gather Desktop profile when present; `GATHER_SERVER_URL` remains an upgrade alias for `VAKYASMRITI_SERVER_URL`. The visible product and new installers are named Vakyasmriti.
